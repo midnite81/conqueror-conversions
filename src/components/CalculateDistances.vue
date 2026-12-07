@@ -21,18 +21,7 @@
                 class="bg-white py-8 px-4 shadow md:shadow-xl sm:rounded-lg sm:px-10 border border-gray-200"
                 :class="{'active-shadow': active}"
             >
-                <div class="mb-4">
-                    <label for="activity" class="block text-sm font-medium text-gray-700">
-                        Activity
-                    </label>
-                    <select id="activity" name="activity" v-model="selectedActivity"
-                            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none
-                                focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
-                        <option :key="activity.id" v-for="activity in activities" :value="activity.id">
-                            {{ activity.type }}
-                        </option>
-                    </select>
-                </div>
+                <activity-picker v-model="selectedActivity" :activities="activities" class="mb-4"/>
 
                 <div>
                     <label for="duration" class="block text-sm font-medium text-gray-700">
@@ -140,9 +129,18 @@
 
 <script>
 import data from "../../lib/data";
+import ActivityPicker from "./ActivityPicker";
+
+function formatDistance(ratePerMinute, duration) {
+    // The rates have up to four decimal places. Scale them to integers before rounding.
+    const scaledDistance = Math.round(ratePerMinute * 10000) * duration;
+    return (Math.round(scaledDistance / 100) / 100).toFixed(2).substr(0, 10);
+}
 
 export default {
     name: "CalculateDistances",
+
+    components: { ActivityPicker },
 
     computed: {
         active() {
@@ -165,8 +163,8 @@ export default {
             if (typeof activity !== "undefined" && activity.id > 0) {
                 return {
                     'isGrayed': false,
-                    'miles': (activity.milePerMin * this.duration).toFixed(2).substr(0, 10),
-                    'km': (activity.kmPerMin * this.duration).toFixed(2).substr(0, 10),
+                    'miles': formatDistance(activity.milePerMin, this.duration),
+                    'km': formatDistance(activity.kmPerMin, this.duration),
                     'duration': duration,
                     'activity': this.currentActivity.shortType,
                 };
