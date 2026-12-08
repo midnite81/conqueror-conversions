@@ -132,9 +132,9 @@ import data from "../../lib/data";
 import ActivityPicker from "./ActivityPicker";
 
 function formatDistance(ratePerMinute, duration) {
-    // The rates have up to four decimal places. Scale them to integers before rounding.
-    const scaledDistance = Math.round(ratePerMinute * 10000) * duration;
-    return (Math.round(scaledDistance / 100) / 100).toFixed(2).substr(0, 10);
+    const hundredths = ratePerMinute * duration * 100;
+    // Allow for floating-point error at half-hundredths without rounding the rate first.
+    return (Math.round(hundredths + hundredths * Number.EPSILON) / 100).toFixed(2).substr(0, 10);
 }
 
 export default {
