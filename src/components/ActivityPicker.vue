@@ -116,13 +116,14 @@ export default {
         },
 
         matches() {
-            const words = this.query.trim().toLowerCase().split(/\s+/);
+            const words = this.query.toLowerCase().replace(/-/g, ' ').trim().split(/\s+/);
 
             return this.activities.filter(activity => {
                 if (activity.id === 0) return false;
 
-                const label = activity.type.toLowerCase();
-                const searchableLabel = label.includes('weight lifting') ? label + ' strength training' : label;
+                const label = activity.type.toLowerCase().replace(/-/g, ' ');
+                const strengthTraining = label.includes('weight lifting') ? ' strength training' : '';
+                const searchableLabel = label + strengthTraining + ' ' + (activity.searchTerms || '');
                 return words.every(word => searchableLabel.includes(word));
             });
         },
